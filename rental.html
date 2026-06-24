@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastour Camp - Sewa Alat Outdoor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe4cc 100%);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* PERBAIKAN 1: Back to Home → ke index.html */
+        .back-btn {
+            background: #f5f5f5;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #1a1a2e;
+            font-size: 14px;
+        }
+        .back-btn:hover { background: #e0e0e0; }
+
+        .navbar-right { display: flex; align-items: center; gap: 10px; }
+
+        .branch-badge {
+            background: #FF8C00;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .change-branch-btn {
+            background: white;
+            border: 2px solid #FF8C00;
+            color: #FF8C00;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        .change-branch-btn:hover { background: #FF8C00; color: white; }
+
+        /* ── Branch Selection (layar awal) ── */
+        .branch-selection-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        .branch-header { text-align: center; margin-bottom: 40px; }
+        .branch-icon-large {
+            width: 100px; height: 100px;
+            background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(255,140,0,0.2);
+        }
+        .branch-icon-large i { font-size: 50px; color: #FF8C00; }
+        .branch-section { max-width: 600px; width: 100%; }
+        .section-title { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 10px; color: #1a1a2e; }
+        .section-subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+
+        .branch-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .branch-card:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .branch-card.selected { border-color: #FF8C00; background: #fff8f0; }
+        .branch-icon { font-size: 24px; color: #FF8C00; margin-top: 3px; }
+        .branch-info h3 { font-size: 18px; margin-bottom: 5px; color: #1a1a2e; }
+        .branch-info p { font-size: 14px; color: #666; }
+
+        /* Modal Ganti Cabang */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 25px;
+            max-width: 480px; width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: modalIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 20px; font-weight: 700; color: #1a1a2e; display: flex; align-items: center; gap: 10px; }
+        .modal-title i { color: #FF8C00; }
+        .modal-close {
+            background: #f5f5f5; border: none; width: 36px; height: 36px;
+            border-radius: 50%; cursor: pointer; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+        }
+        .modal-close:hover { background: #e0e0e0; }
+
+        /* ── Hero ── */
+        .hero { text-align: center; padding: 40px 20px; }
+        .logo-container {
+            width: 120px; height: 120px;
+            margin: 0 auto 20px;
+            background: white; border-radius: 30px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 30px rgba(255,140,0,0.2); overflow: hidden;
+        }
+        .logo-image { width: 100%; height: 100%; object-fit: cover; }
+        .brand-name { font-size: 48px; font-weight: 700; margin-bottom: 20px; color: #1a1a2e; }
+        .brand-name span { color: #FF8C00; }
+        .hero-desc { font-size: 16px; color: #666; max-width: 600px; margin: 0 auto 30px; line-height: 1.8; }
+        .promo-banner {
+            background: linear-gradient(135deg, #FF8C00 0%, #FFA500 100%);
+            color: white; padding: 15px 30px; border-radius: 50px;
+            display: inline-flex; align-items: center; gap: 10px;
+            font-weight: 600; box-shadow: 0 5px 20px rgba(255,140,0,0.3); margin-bottom: 30px;
+        }
+        .scroll-indicator { color: #FF8C00; font-size: 30px; animation: bounce 2s infinite; }
+        @keyframes bounce {
+            0%,20%,50%,80%,100% { transform: translateY(0); }
+            40% { transform: translateY(10px); }
+            60% { transform: translateY(5px); }
+        }
+
+        /* ── Category & View Tabs ── */
+        .category-tabs {
+            background: white; padding: 15px 0;
+            position: sticky; top: 70px; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+        }
+        .category-tabs::-webkit-scrollbar { display: none; }
+        .category-tabs-container {
+            display: flex; gap: 10px; padding: 0 20px;
+            min-width: max-content; align-items: center;
+        }
+        .category-tab {
+            padding: 10px 20px; background: #f5f5f5;
+            border: none; border-radius: 25px; cursor: pointer;
+            font-family: 'Poppins', sans-serif; font-weight: 500;
+            white-space: nowrap; transition: all 0.3s;
+        }
+        .category-tab.active { background: #FF8C00; color: white; }
+
+        /* View tab: Produk | Barang yang Saya Sewa */
+        .view-tab {
+            padding: 10px 20px; background: #f5f5f5;
+            border: 2px solid transparent; border-radius: 25px; cursor: pointer;
+            font-family: 'Poppins', sans-serif; font-weight: 600;
+            white-space: nowrap; transition: all 0.3s; color: #666;
+        }
+        .view-tab.active { background: #1a1a2e; color: white; border-color: #1a1a2e; }
+        .tab-separator { width: 1px; height: 30px; background: #e0e0e0; flex-shrink: 0; }
+
+        /* ── Products ── */
+        .products-container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        .products-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 15px; }
+        @media (min-width: 768px)  { .products-grid { grid-template-columns: repeat(3,1fr); gap: 20px; } }
+        @media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4,1fr); } }
+
+        .product-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: all 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .product-image-container {
+            width: 100%; height: 180px;
+            background: linear-gradient(135deg,#f5f5f5,#e0e0e0);
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .product-image { width: 100%; height: 100%; object-fit: cover; }
+        .product-icon-placeholder { font-size: 60px; color: #ccc; }
+        .product-badge {
+            position: absolute; top: 10px; left: 10px;
+            background: #FF8C00; color: white;
+            padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 600;
+        }
+        .product-info { padding: 15px; }
+        .product-name { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: #1a1a2e; line-height: 1.4; height: 40px; overflow: hidden; }
+        .product-price { font-size: 18px; font-weight: 700; color: #FF8C00; margin-bottom: 10px; }
+        .product-price span { font-size: 12px; color: #999; font-weight: 400; }
+        .quantity-control { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+        .qty-btn {
+            width: 35px; height: 35px;
+            border: 2px solid #FF8C00; background: white; color: #FF8C00;
+            border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: 600; transition: all 0.3s;
+        }
+        .qty-btn:hover { background: #FF8C00; color: white; }
+        .qty-value { font-weight: 600; font-size: 16px; color: #1a1a2e; }
+        .stock-status { font-size: 11px; color: #28a745; font-weight: 500; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+
+        /* ── Form ── */
+        .form-section {
+            background: white; padding: 30px 20px;
+            margin: 30px auto; max-width: 600px;
+            border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .form-title { font-size: 22px; font-weight: 700; margin-bottom: 25px; color: #1a1a2e; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-weight: 600; margin-bottom: 8px; color: #1a1a2e; font-size: 14px; }
+        .form-input, .form-select {
+            width: 100%; padding: 12px 15px;
+            border: 2px solid #e0e0e0; border-radius: 10px;
+            font-family: 'Poppins', sans-serif; font-size: 14px; transition: all 0.3s;
+        }
+        .form-input:focus, .form-select:focus { outline: none; border-color: #FF8C00; }
+        .radio-group { display: flex; flex-direction: column; gap: 10px; }
+        .radio-item {
+            display: flex; align-items: center; gap: 10px; padding: 12px;
+            border: 2px solid #e0e0e0; border-radius: 10px; cursor: pointer; transition: all 0.3s;
+        }
+        .radio-item:hover { border-color: #FF8C00; }
+        .radio-item input[type="radio"] { width: 20px; height: 20px; accent-color: #FF8C00; }
+        .radio-item.selected { border-color: #FF8C00; background: #fff8f0; }
+
+        /* ── Summary ── */
+        .summary-section {
+            background: white; padding: 30px 20px;
+            margin: 30px auto; max-width: 600px;
+            border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .summary-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: #1a1a2e; display: flex; align-items: center; gap: 10px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0; }
+        .summary-item.total { font-size: 20px; font-weight: 700; color: #FF8C00; border-bottom: none; margin-top: 10px; padding-top: 15px; border-top: 2px solid #FF8C00; }
+        .discount-badge { background: #28a745; color: white; padding: 3px 10px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+        .guarantee-info { background: #fff8f0; padding: 15px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #FF8C00; }
+        .guarantee-info h4 { font-size: 14px; margin-bottom: 8px; color: #1a1a2e; display: flex; align-items: center; gap: 8px; }
+        .guarantee-info p { font-size: 13px; color: #666; line-height: 1.6; }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white; border: none; padding: 18px; border-radius: 15px;
+            font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-top: 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: all 0.3s; box-shadow: 0 5px 20px rgba(37,211,102,0.3);
+        }
+        .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,211,102,0.4); }
+
+        /* ── Mobile Bottom Sheet ── */
+        .mobile-bottom-sheet {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: white; padding: 20px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            display: none; z-index: 1000;
+        }
+        .mobile-bottom-sheet.show { display: block; }
+        .bottom-sheet-content { max-width: 600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .bottom-sheet-info { flex: 1; }
+        .bottom-sheet-items { font-size: 14px; font-weight: 600; color: #1a1a2e; display: flex; align-items: center; gap: 8px; }
+        .bottom-sheet-price { font-size: 18px; font-weight: 700; color: #FF8C00; }
+        .bottom-sheet-btn { background: #FF8C00; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+        /* ── PERBAIKAN 2: Checkout Live View Section ── */
+        .checkout-view-section {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Header checkout view */
+        .checkout-view-header {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+        .checkout-view-header h2 {
+            font-size: 22px; font-weight: 700; color: #1a1a2e;
+            display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px;
+        }
+        .checkout-view-header h2 i { color: #FF8C00; }
+        .checkout-view-header p { color: #666; font-size: 13px; }
+
+        /* Info banner di atas checkout view */
+        .checkout-view-banner {
+            background: linear-gradient(135deg, #fff8f0, #fff3e0);
+            border: 2px solid #FF8C00;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #b35c00;
+            font-weight: 500;
+        }
+        .checkout-view-banner i { font-size: 20px; color: #FF8C00; flex-shrink: 0; }
+
+        /* Card ringkasan di checkout view */
+        .checkout-view-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .checkout-view-card-title {
+            font-size: 16px; font-weight: 700; color: #1a1a2e;
+            margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .checkout-view-card-title i { color: #FF8C00; }
+
+        /* Daftar barang di checkout view */
+        .checkout-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f8f8f8;
+        }
+        .checkout-item-row:last-child { border-bottom: none; }
+        .checkout-item-name { font-size: 13px; font-weight: 500; color: #1a1a2e; flex: 1; }
+        .checkout-item-qty { font-size: 12px; color: #999; margin: 0 10px; }
+        .checkout-item-price { font-size: 13px; font-weight: 600; color: #FF8C00; }
+
+        /* Info rows (tanggal, durasi, dll) */
+        .checkout-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f8f8f8;
+            font-size: 13px;
+        }
+        .checkout-info-row:last-child { border-bottom: none; }
+        .checkout-info-label { color: #666; display: flex; align-items: center; gap: 6px; }
+        .checkout-info-label i { color: #FF8C00; width: 16px; }
+        .checkout-info-value { font-weight: 600; color: #1a1a2e; }
+
+        /* Total di checkout view */
+        .checkout-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0 0;
+            margin-top: 8px;
+            border-top: 2px solid #FF8C00;
+        }
+        .checkout-total-label { font-size: 16px; font-weight: 700; color: #1a1a2e; }
+        .checkout-total-price { font-size: 22px; font-weight: 700; color: #FF8C00; }
+
+        .checkout-discount-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+        .checkout-discount-label { color: #28a745; display: flex; align-items: center; gap: 6px; }
+        .checkout-discount-value { font-weight: 600; color: #28a745; }
+
+        /* Empty state checkout view */
+        .checkout-view-empty {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+        }
+        .checkout-view-empty i { font-size: 50px; color: #ddd; margin-bottom: 15px; display: block; }
+        .checkout-view-empty h3 { font-size: 16px; color: #ccc; font-weight: 600; margin-bottom: 6px; }
+        .checkout-view-empty p { font-size: 13px; }
+
+        /* Tombol checkout di dalam checkout view */
+        .checkout-view-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white; border: none; padding: 16px; border-radius: 15px;
+            font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700;
+            cursor: pointer; margin-top: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: all 0.3s; box-shadow: 0 5px 20px rgba(37,211,102,0.3);
+        }
+        .checkout-view-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,211,102,0.4); }
+
+        .checkout-view-edit-btn {
+            width: 100%;
+            background: white;
+            color: #FF8C00;
+            border: 2px solid #FF8C00;
+            padding: 14px; border-radius: 15px;
+            font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700;
+            cursor: pointer; margin-top: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: all 0.3s;
+        }
+        .checkout-view-edit-btn:hover { background: #FF8C00; color: white; }
+
+        /* ── Util ── */
+        .hidden { display: none !important; }
+
+        /* ── Responsive ── */
+        @media (max-width: 767px) {
+            .brand-name { font-size: 36px; }
+            .hero-desc { font-size: 14px; }
+            .products-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .product-image-container { height: 140px; }
+            .product-icon-placeholder { font-size: 40px; }
+            .product-info { padding: 10px; }
+            .product-name { font-size: 12px; height: 35px; }
+            .product-price { font-size: 14px; }
+            .change-branch-btn span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar hidden" id="navbar">
+    <!-- PERBAIKAN 1: Back to Home → ke index.html -->
+    <a href="index.html" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to Home</span>
+    </a>
+    <div class="navbar-right">
+        <div class="branch-badge" id="navbarBranch">
+            <i class="fas fa-map-pin"></i>
+            <span>-</span>
+        </div>
+        <button class="change-branch-btn" onclick="openBranchModal()">
+            <i class="fas fa-pencil-alt"></i>
+            <span>Ganti</span>
+        </button>
+    </div>
+</nav>
+
+<!-- ══ BRANCH SELECTION — LAYAR AWAL ══ -->
+<div class="branch-selection-wrapper" id="branchSelectionWrapper">
+    <div class="branch-header">
+        <div class="branch-icon-large"><i class="fas fa-location-dot"></i></div>
+        <h2 class="section-title">Pilih Cabang</h2>
+        <p class="section-subtitle">Silakan pilih lokasi pengambilan untuk melanjutkan pemesanan.</p>
+    </div>
+    <div class="branch-section">
+        <div class="branch-card" onclick="selectBranch('Jamin Ginting','Jl. Pantai Timur No. 16')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Jamin Ginting</h3><p>Jl. Pantai Timur No. 16</p></div>
+        </div>
+        <div class="branch-card" onclick="selectBranch('Medan Kota','Jl. Pasar 7 No. 17')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Medan Kota</h3><p>Jl. Pasar 7 No. 17</p></div>
+        </div>
+        <div class="branch-card" onclick="selectBranch('Binjai','Jl. Dahlia No. 28 Binjai')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Binjai</h3><p>Jl. Dahlia No. 28 Binjai</p></div>
+        </div>
+        <div class="branch-card" onclick="selectBranch('Stabat','Jl. Lintas Sumatera Stabat')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Stabat</h3><p>Jl. Lintas Sumatera Stabat</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ganti Cabang -->
+<div class="modal-overlay" id="branchModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fas fa-map-pin"></i> Ganti Cabang</div>
+            <button class="modal-close" onclick="closeBranchModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <p style="font-size:13px;color:#666;margin-bottom:20px;">Pilih cabang baru. Keranjang belanja tidak akan direset.</p>
+        <div class="branch-card" onclick="confirmBranchChange('Jamin Ginting','Jl. Pantai Timur No. 16')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Jamin Ginting</h3><p>Jl. Pantai Timur No. 16</p></div>
+        </div>
+        <div class="branch-card" onclick="confirmBranchChange('Medan Kota','Jl. Pasar 7 No. 17')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Medan Kota</h3><p>Jl. Pasar 7 No. 17</p></div>
+        </div>
+        <div class="branch-card" onclick="confirmBranchChange('Binjai','Jl. Dahlia No. 28 Binjai')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Binjai</h3><p>Jl. Dahlia No. 28 Binjai</p></div>
+        </div>
+        <div class="branch-card" onclick="confirmBranchChange('Stabat','Jl. Lintas Sumatera Stabat')">
+            <i class="fas fa-map-pin branch-icon"></i>
+            <div class="branch-info"><h3>Stabat</h3><p>Jl. Lintas Sumatera Stabat</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ HERO ══ -->
+<section class="hero hidden" id="heroSection">
+    <div class="logo-container">
+        <img src="logo.jpg" alt="Mastour Camp Logo" class="logo-image">
+    </div>
+    <h1 class="brand-name">Mastour <span>Camp</span></h1>
+    <p class="hero-desc">Pilih perlengkapan outdoor. Tambahkan barang yang ingin disewa, atur jumlahnya, lalu checkout langsung via WhatsApp.</p>
+    <div class="promo-banner">
+        <i class="fas fa-fire"></i>
+        <span>Nikmati Diskon 25% untuk sewa lebih dari 2 hari!</span>
+    </div>
+    <div class="scroll-indicator"><i class="fas fa-mouse"></i></div>
+    <p style="margin-top:10px;color:#999;font-size:14px;">Scroll untuk lanjut</p>
+</section>
+
+<!-- Category & View Tabs -->
+<div class="category-tabs hidden" id="categoryTabs">
+    <div class="category-tabs-container" id="categoryTabsContainer"></div>
+</div>
+
+<!-- Products -->
+<div class="products-container hidden" id="productsContainer">
+    <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- Form -->
+<section class="form-section hidden" id="formSection">
+    <h2 class="form-title">
+        <i class="fas fa-clipboard-list" style="color:#FF8C00;"></i>
+        Data Pemesan
+    </h2>
+    <div class="form-group">
+        <label class="form-label"><i class="far fa-calendar-alt" style="margin-right:5px;"></i>Kapan Diambil</label>
+        <input type="date" class="form-input" id="pickupDate" required>
+    </div>
+    <div class="form-group">
+        <label class="form-label"><i class="fas fa-clock" style="margin-right:5px;"></i>Durasi Pendakian (Hari)</label>
+        <input type="number" class="form-input" id="duration" min="1" placeholder="Masukkan jumlah hari" required>
+    </div>
+    <div class="form-group">
+        <label class="form-label"><i class="fas fa-shield-alt" style="margin-right:5px;"></i>Pilihan Jaminan</label>
+        <div class="radio-group">
+            <label class="radio-item" onclick="selectGuarantee('ktp')">
+                <input type="radio" name="guarantee" value="ktp" required>
+                <i class="far fa-id-card" style="color:#FF8C00;font-size:20px;"></i>
+                <span>Punya KTP</span>
+            </label>
+            <label class="radio-item" onclick="selectGuarantee('no-ktp')">
+                <input type="radio" name="guarantee" value="no-ktp" required>
+                <i class="fas fa-user-graduate" style="color:#FF8C00;font-size:20px;"></i>
+                <span>Belum Punya KTP</span>
+            </label>
+        </div>
+    </div>
+    <div class="form-group">
+        <label class="form-label"><i class="far fa-user" style="margin-right:5px;"></i>Nama Lengkap</label>
+        <input type="text" class="form-input" id="fullName" placeholder="Masukkan nama lengkap" required>
+    </div>
+    <div class="form-group">
+        <label class="form-label"><i class="fas fa-home" style="margin-right:5px;"></i>Alamat Domisili</label>
+        <input type="text" class="form-input" id="address" placeholder="Masukkan alamat lengkap" required>
+    </div>
+    <div class="form-group">
+        <label class="form-label"><i class="fab fa-whatsapp" style="margin-right:5px;"></i>Nomor WhatsApp</label>
+        <input type="tel" class="form-input" id="whatsapp" placeholder="08xxxxxxxxxx" required>
+    </div>
+</section>
+
+<!-- Summary (tetap ada, di-sync dengan checkout view) -->
+<section class="summary-section hidden" id="summarySection">
+    <h2 class="summary-title">
+        <i class="fas fa-file-invoice-dollar" style="color:#FF8C00;"></i>
+        Rangkuman Pesanan
+    </h2>
+    <div id="summaryContent"></div>
+    <div class="guarantee-info">
+        <h4><i class="fas fa-info-circle"></i> Instruksi Jaminan:</h4>
+        <p id="guaranteeText">Silakan pilih jenis jaminan di atas.</p>
+    </div>
+    <button class="checkout-btn" onclick="checkoutWhatsApp()">
+        <i class="fab fa-whatsapp"></i>
+        <span>Kirim Pesanan via WhatsApp</span>
+    </button>
+</section>
+
+<!-- PERBAIKAN 2: Checkout Live View — mirror dari Rangkuman Pesanan -->
+<div class="checkout-view-section hidden" id="checkoutViewSection">
+    <div class="checkout-view-header">
+        <h2><i class="fas fa-bag-shopping"></i> Barang yang Saya Sewa</h2>
+        <p>Ringkasan pesanan kamu secara realtime</p>
+    </div>
+    <div id="checkoutViewContent"></div>
+</div>
+
+<!-- Mobile Bottom Sheet -->
+<div class="mobile-bottom-sheet" id="mobileBottomSheet">
+    <div class="bottom-sheet-content">
+        <div class="bottom-sheet-info">
+            <div class="bottom-sheet-items" id="bottomSheetItems">
+                <i class="fas fa-shopping-cart"></i>
+                <span>0 Barang Terpilih</span>
+            </div>
+            <div class="bottom-sheet-price" id="bottomSheetPrice">Rp 0</div>
+        </div>
+        <button class="bottom-sheet-btn" onclick="scrollToForm()">Lanjut Isi Data</button>
+    </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   PRODUK DATABASE (tidak diubah)
+════════════════════════════════════════ */
+const productsDB = {
+    'Tenda': [
+        { id: 'mandala_6pro',  name: 'Mandala 6 Pro',                   price: 80000, icon: 'fa-campground', image: 'mandala_6pro.jpg' },
+        { id: 'tenda_2p',      name: 'Tenda 2P (Basic Pollux/Navageo)', price: 35000, icon: 'fa-campground', image: 'tenda_2p.jpg' },
+        { id: 'tenda_4p',      name: 'Tenda 4P (Borneo 4/Raya)',        price: 40000, icon: 'fa-campground', image: 'tenda_4p.jpg' },
+        { id: 'tenda_6p',      name: 'Tenda 6P (Borneo 6/Java 6)',      price: 80000, icon: 'fa-campground', image: 'tenda_6p.png' }
+    ],
+    'Alat Tidur': [
+        { id: 'matras',         name: 'Matras Spons',       price: 5000,  icon: 'fa-bed',        image: 'matras.jpg' },
+        { id: 'sleeping_bag',   name: 'Sleeping Bag Polar', price: 13000, icon: 'fa-bed',        image: 'sleeping_bag.jpg' },
+        { id: 'hammock_double', name: 'Hammock Double',     price: 15000, icon: 'fa-campground', image: 'hammock_double.webp' }
+    ],
+    'Alat Masak': [
+        { id: 'kompor_bunga',    name: 'Kompor Portable Bunga', price: 15000, icon: 'fa-fire',     image: 'kompor_bunga.jpg' },
+        { id: 'kompor_petak',    name: 'Kompor Portable Petak', price: 12000, icon: 'fa-fire',     image: 'kompor_petak.jpg' },
+        { id: 'kompor_portable', name: 'Kompor Piknik',          price: 15000, icon: 'fa-utensils', image: 'kompor_portable.jpg' },
+        { id: 'nesting_200',     name: 'Nesting 200 (Isi 2)',    price: 10000, icon: 'fa-utensils', image: 'nesting_200.jpg' },
+        { id: 'nesting_308',     name: 'Nesting 308 (Isi 3)',    price: 15000, icon: 'fa-utensils', image: 'nesting_308.jpg' },
+        { id: 'teko',            name: 'Teko Air',                price: 10000, icon: 'fa-coffee',   image: 'teko.jpg' },
+        { id: 'gas_portable',    name: 'Gas Portable',            price: 18000, icon: 'fa-gas-pump', image: 'gas_portable.jpg' }
+    ],
+    'Carrier': [
+        { id: 'carrier_45L',   name: 'Tas Carrier 45L', price: 25000, icon: 'fa-shopping-bag', image: 'carrier_45l.jpg' },
+        { id: 'carrier_65L',   name: 'Tas Carrier 65L', price: 25000, icon: 'fa-shopping-bag', image: 'carrier_65l.webp' },
+        { id: 'daypack',       name: 'Daypack',         price: 18000, icon: 'fa-shopping-bag', image: 'daypack.jpg' },
+        { id: 'htdropack_10L', name: 'Hydropack 10L',   price: 13000, icon: 'fa-tint',         image: 'hydropack_10L.jpg' }
+    ],
+    'Outfit': [
+        { id: 'jeket_gopcore', name: 'Jaket Gorpcore',     price: 30000, icon: 'fa-shirt',      image: 'jeket_gopcore.jpg' },
+        { id: 'jeket_anit_uv', name: 'Jaket Anti UV',      price: 18000, icon: 'fa-shirt',      image: 'jeket_uv.jpg' },
+        { id: 'sepatu_hiking', name: 'Sepatu Hiking',      price: 25000, icon: 'fa-hiking',     image: 'sepatu_hiking.jpg' },
+        { id: 'track_pants',   name: 'Track Pants',        price: 18000, icon: 'fa-user',       image: 'track_pants.jpg' },
+        { id: 'celana_cargo',  name: 'Celana Cargo',       price: 18000, icon: 'fa-user',       image: 'celana_cargo.jpg' },
+        { id: 'topi_gunung',   name: 'Topi Gunung / Rimba',price: 5000,  icon: 'fa-hat-cowboy', image: 'topi_gunung.jpg' }
+    ],
+    'Perkakas': [
+        { id: 'flysheet',        name: 'Flysheet 3x4',             price: 15000, icon: 'fa-campground',   image: 'flysheet.jpg' },
+        { id: 'tracking_pole',   name: 'Tracking Pole',            price: 10000, icon: 'fa-i-cursor',     image: 'tracking_pole.jpg' },
+        { id: 'head_lamp',       name: 'Headlamp / Senter Kepala', price: 5000,  icon: 'fa-lightbulb',    image: 'head_lamp.jpg' },
+        { id: 'lampu',           name: 'Lampu Tenda',              price: 5000,  icon: 'fa-lightbulb',    image: 'lampu.jpg' },
+        { id: 'powerbank',       name: 'Powerbank 20.000 mAh',     price: 20000, icon: 'fa-battery-full', image: 'powerbank.jpg' },
+        { id: 'kacamata_hiking', name: 'Kacamata Hiking',          price: 5000,  icon: 'fa-glasses',      image: 'kacamata_hiking.jpg' }
+    ]
+};
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let selectedBranch   = null;
+let selectedCategory = 'Tenda';
+let cart             = {};
+let guaranteeType    = null;
+let activeView       = 'katalog'; // 'katalog' | 'checkout'
+
+const branchPhones = {
+    'Jamin Ginting': '6281234567890',
+    'Medan Kota':    '6281234567891',
+    'Binjai':        '6281234567892',
+    'Stabat':        '6281234567893'
+};
+
+function getAllProducts() {
+    return Object.values(productsDB).flat();
+}
+
+/* ════════════════════════════════════════
+   INIT — pakai sessionStorage agar
+   setiap buka tab baru wajib pilih cabang
+════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function () {
+    const savedCart = localStorage.getItem('mastour_cart');
+    if (savedCart) {
+        try { cart = JSON.parse(savedCart); } catch(e) { cart = {}; }
+    }
+
+    const sessionBranch = sessionStorage.getItem('mastour_branch_session');
+    if (sessionBranch) {
+        try {
+            selectedBranch = JSON.parse(sessionBranch);
+            showHomepage();
+        } catch(e) {
+            sessionStorage.removeItem('mastour_branch_session');
+        }
+    }
+});
+
+/* ════════════════════════════════════════
+   BRANCH FLOW
+════════════════════════════════════════ */
+function selectBranch(name, address) {
+    selectedBranch = { name, address };
+    sessionStorage.setItem('mastour_branch_session', JSON.stringify(selectedBranch));
+    localStorage.setItem('mastour_branch', JSON.stringify(selectedBranch));
+    showHomepage();
+}
+
+function showHomepage() {
+    document.getElementById('branchSelectionWrapper').classList.add('hidden');
+    ['navbar','heroSection','categoryTabs','productsContainer',
+     'formSection','summarySection'].forEach(id =>
+        document.getElementById(id).classList.remove('hidden')
+    );
+    document.getElementById('checkoutViewSection').classList.add('hidden');
+
+    activeView = 'katalog';
+    updateNavbarBranch();
+    renderCategoryTabs();
+    renderProducts();
+}
+
+function updateNavbarBranch() {
+    if (selectedBranch) {
+        document.getElementById('navbarBranch').innerHTML =
+            `<i class="fas fa-map-pin"></i><span>${selectedBranch.name}</span>`;
+    }
+}
+
+/* ════════════════════════════════════════
+   MODAL GANTI CABANG
+════════════════════════════════════════ */
+function openBranchModal() {
+    document.getElementById('branchModal').classList.add('show');
+}
+function closeBranchModal() {
+    document.getElementById('branchModal').classList.remove('show');
+    document.querySelectorAll('#branchModal .branch-card').forEach(c => c.classList.remove('selected'));
+}
+function confirmBranchChange(name, address) {
+    selectedBranch = { name, address };
+    sessionStorage.setItem('mastour_branch_session', JSON.stringify(selectedBranch));
+    localStorage.setItem('mastour_branch', JSON.stringify(selectedBranch));
+    updateNavbarBranch();
+    closeBranchModal();
+    if (activeView === 'katalog') renderProducts();
+    else renderCheckoutView();
+}
+document.getElementById('branchModal').addEventListener('click', function(e) {
+    if (e.target === this) closeBranchModal();
+});
+
+/* ════════════════════════════════════════
+   TABS: Produk | Barang yang Saya Sewa
+════════════════════════════════════════ */
+function renderCategoryTabs() {
+    const container = document.getElementById('categoryTabsContainer');
+    container.innerHTML = '';
+
+    // Tab Produk
+    const btnProduk = document.createElement('button');
+    btnProduk.className = `view-tab ${activeView === 'katalog' ? 'active' : ''}`;
+    btnProduk.innerHTML = `<i class="fas fa-store" style="margin-right:5px;"></i>Produk`;
+    btnProduk.onclick = () => switchView('katalog');
+    container.appendChild(btnProduk);
+
+    // PERBAIKAN 2: Tab "Barang yang Saya Sewa" = live checkout view
+    const btnCheckout = document.createElement('button');
+    btnCheckout.className = `view-tab ${activeView === 'checkout' ? 'active' : ''}`;
+    btnCheckout.innerHTML = `<i class="fas fa-bag-shopping" style="margin-right:5px;"></i>Barang yang Saya Sewa`;
+    btnCheckout.onclick = () => switchView('checkout');
+    container.appendChild(btnCheckout);
+
+    // Kategori produk hanya tampil saat view katalog
+    if (activeView === 'katalog') {
+        const sep = document.createElement('div');
+        sep.className = 'tab-separator';
+        container.appendChild(sep);
+
+        Object.keys(productsDB).forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = `category-tab ${cat === selectedCategory ? 'active' : ''}`;
+            btn.innerHTML = `<i class="fas fa-box" style="margin-right:5px;"></i>${cat}`;
+            btn.onclick = () => { selectedCategory = cat; renderCategoryTabs(); renderProducts(); };
+            container.appendChild(btn);
+        });
+    }
+}
+
+function switchView(view) {
+    activeView = view;
+
+    if (view === 'katalog') {
+        ['productsContainer','formSection','summarySection'].forEach(id =>
+            document.getElementById(id).classList.remove('hidden'));
+        document.getElementById('checkoutViewSection').classList.add('hidden');
+        updateMobileBottomSheet();
+    } else {
+        // PERBAIKAN 2: view checkout = tampilkan live summary, sembunyikan katalog & form
+        ['productsContainer','formSection','summarySection'].forEach(id =>
+            document.getElementById(id).classList.add('hidden'));
+        document.getElementById('checkoutViewSection').classList.remove('hidden');
+        document.getElementById('mobileBottomSheet').classList.remove('show');
+        renderCheckoutView();
+    }
+
+    renderCategoryTabs();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ════════════════════════════════════════
+   PRODUCTS
+════════════════════════════════════════ */
+function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    grid.innerHTML = '';
+
+    const products = productsDB[selectedCategory] || [];
+    products.forEach(product => {
+        const qty = cart[product.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <div class="product-image-container">
+                <img src="${product.image}" alt="${product.name}" class="product-image"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <i class="fas ${product.icon} product-icon-placeholder" style="display:none"></i>
+                <span class="product-badge"><i class="fas fa-check"></i> ALWAYS READY</span>
+            </div>
+            <div class="product-info">
+                <div class="product-name">${product.name}</div>
+                <div class="product-price">Rp ${product.price.toLocaleString('id-ID')}<span>/hari</span></div>
+                <div class="stock-status"><i class="fas fa-check-circle"></i> Stok Tersedia</div>
+                <div class="quantity-control">
+                    <button class="qty-btn" onclick="updateQuantity('${product.id}',-1)"><i class="fas fa-minus"></i></button>
+                    <span class="qty-value">${qty}</span>
+                    <button class="qty-btn" onclick="updateQuantity('${product.id}',1)"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>`;
+        grid.appendChild(card);
+    });
+
+    updateSummary();
+    updateMobileBottomSheet();
+}
+
+function updateQuantity(productId, change) {
+    const newQty = (cart[productId] || 0) + change;
+    if (newQty < 0) return;
+    if (newQty === 0) delete cart[productId];
+    else cart[productId] = newQty;
+    localStorage.setItem('mastour_cart', JSON.stringify(cart));
+    renderProducts();
+    // Jika sedang di view checkout, update juga
+    if (activeView === 'checkout') renderCheckoutView();
+}
+
+/* ════════════════════════════════════════
+   FORM & SUMMARY
+════════════════════════════════════════ */
+function selectGuarantee(type) {
+    guaranteeType = type;
+    document.querySelectorAll('.radio-item').forEach(el => el.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+    updateGuaranteeText();
+}
+
+function updateGuaranteeText() {
+    const el = document.getElementById('guaranteeText');
+    if (guaranteeType === 'ktp') {
+        el.textContent = 'Wajib membawa KTP Asli saat pengambilan.';
+    } else if (guaranteeType === 'no-ktp') {
+        el.textContent = 'Wajib membawa paket jaminan: KTP Orang Tua, Fotocopy KK, SIM (jika ada), dan 2 Kartu Pelajar asli.';
+    }
+}
+
+function calculateTotal() {
+    let totalItems = 0, totalPrice = 0;
+    getAllProducts().forEach(p => {
+        if (cart[p.id]) {
+            totalItems += cart[p.id];
+            totalPrice += p.price * cart[p.id];
+        }
+    });
+    const duration = parseInt(document.getElementById('duration').value) || 0;
+    const discount = duration > 2 ? totalPrice * 0.25 : 0;
+    return { totalItems, totalPrice, discount, finalPrice: totalPrice - discount, duration };
+}
+
+function updateSummary() {
+    const { totalItems, totalPrice, discount, finalPrice } = calculateTotal();
+    let html = `
+        <div class="summary-item">
+            <span><i class="fas fa-boxes" style="margin-right:8px;color:#FF8C00;"></i>Total Barang</span>
+            <span>${totalItems} item</span>
+        </div>
+        <div class="summary-item">
+            <span><i class="fas fa-tag" style="margin-right:8px;color:#FF8C00;"></i>Harga Dasar</span>
+            <span>Rp ${totalPrice.toLocaleString('id-ID')}</span>
+        </div>`;
+    if (discount > 0) {
+        html += `
+        <div class="summary-item">
+            <span><i class="fas fa-percentage" style="margin-right:8px;color:#28a745;"></i>Diskon (Sewa > 2 hari) <span class="discount-badge">25%</span></span>
+            <span>- Rp ${discount.toLocaleString('id-ID')}</span>
+        </div>`;
+    }
+    html += `
+        <div class="summary-item total">
+            <span><i class="fas fa-money-bill-wave" style="margin-right:8px;"></i>Total Harga</span>
+            <span>Rp ${finalPrice.toLocaleString('id-ID')}</span>
+        </div>`;
+    document.getElementById('summaryContent').innerHTML = html;
+}
+
+function updateMobileBottomSheet() {
+    if (activeView !== 'katalog') return;
+    const { totalItems, finalPrice } = calculateTotal();
+    const sheet = document.getElementById('mobileBottomSheet');
+    if (totalItems > 0) {
+        sheet.classList.add('show');
+        document.getElementById('bottomSheetItems').innerHTML =
+            `<i class="fas fa-shopping-cart"></i><span>${totalItems} Barang Terpilih</span>`;
+        document.getElementById('bottomSheetPrice').textContent = `Rp ${finalPrice.toLocaleString('id-ID')}`;
+    } else {
+        sheet.classList.remove('show');
+    }
+}
+
+function scrollToForm() {
+    document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ════════════════════════════════════════
+   PERBAIKAN 2: Render Checkout Live View
+   Menampilkan mirror dari Rangkuman Pesanan
+   secara realtime dari data form + cart
+════════════════════════════════════════ */
+function renderCheckoutView() {
+    const container = document.getElementById('checkoutViewContent');
+    const { totalItems, totalPrice, discount, finalPrice, duration } = calculateTotal();
+
+    const pickupDate = document.getElementById('pickupDate').value;
+    const fullName   = document.getElementById('fullName').value.trim();
+    const address    = document.getElementById('address').value.trim();
+    const whatsapp   = document.getElementById('whatsapp').value.trim();
+    const hasItems   = totalItems > 0;
+
+    // Jika belum ada barang
+    if (!hasItems) {
+        container.innerHTML = `
+        <div class="checkout-view-card">
+            <div class="checkout-view-empty">
+                <i class="fas fa-cart-plus"></i>
+                <h3>Keranjang Masih Kosong</h3>
+                <p>Kembali ke tab <strong>Produk</strong> dan tambahkan barang yang ingin disewa.</p>
+            </div>
+        </div>
+        <button class="checkout-view-edit-btn" onclick="switchView('katalog')">
+            <i class="fas fa-arrow-left"></i> Kembali ke Katalog
+        </button>`;
+        return;
+    }
+
+    // Hitung due date jika ada
+    let dueDateStr = '';
+    if (pickupDate && duration > 0) {
+        const due = new Date(pickupDate + 'T00:00:00');
+        due.setDate(due.getDate() + duration);
+        dueDateStr = formatDate(due.toISOString().split('T')[0]);
+    }
+
+    // Cek kelengkapan form
+    const formComplete = pickupDate && duration > 0 && guaranteeType && fullName && address && whatsapp;
+
+    let html = '';
+
+    // Banner info
+    if (!formComplete) {
+        html += `
+        <div class="checkout-view-banner">
+            <i class="fas fa-circle-info"></i>
+            <span>Lengkapi <strong>Data Pemesan</strong> di tab Produk agar bisa langsung checkout dari sini.</span>
+        </div>`;
+    }
+
+    // Card: Cabang & Pemesan
+    html += `
+    <div class="checkout-view-card">
+        <div class="checkout-view-card-title">
+            <i class="fas fa-user-circle"></i> Info Pemesan & Cabang
+        </div>
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="fas fa-map-pin"></i> Cabang</span>
+            <span class="checkout-info-value">${selectedBranch ? selectedBranch.name : '-'}</span>
+        </div>
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="fas fa-user"></i> Nama</span>
+            <span class="checkout-info-value">${fullName || '<span style="color:#ccc;font-weight:400;">Belum diisi</span>'}</span>
+        </div>
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="fab fa-whatsapp"></i> WhatsApp</span>
+            <span class="checkout-info-value">${whatsapp || '<span style="color:#ccc;font-weight:400;">Belum diisi</span>'}</span>
+        </div>
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="far fa-calendar-alt"></i> Tanggal Ambil</span>
+            <span class="checkout-info-value">${pickupDate ? formatDate(pickupDate) : '<span style="color:#ccc;font-weight:400;">Belum diisi</span>'}</span>
+        </div>
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="fas fa-clock"></i> Durasi</span>
+            <span class="checkout-info-value">${duration > 0 ? duration + ' hari' : '<span style="color:#ccc;font-weight:400;">Belum diisi</span>'}</span>
+        </div>
+        ${dueDateStr ? `
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="fas fa-calendar-check"></i> Batas Kembali</span>
+            <span class="checkout-info-value" style="color:#FF8C00;">${dueDateStr}</span>
+        </div>` : ''}
+        <div class="checkout-info-row">
+            <span class="checkout-info-label"><i class="fas fa-shield-alt"></i> Jaminan</span>
+            <span class="checkout-info-value">${
+                guaranteeType === 'ktp' ? 'KTP' :
+                guaranteeType === 'no-ktp' ? 'Paket Pelajar' :
+                '<span style="color:#ccc;font-weight:400;">Belum dipilih</span>'
+            }</span>
+        </div>
+    </div>`;
+
+    // Card: Daftar Barang
+    html += `
+    <div class="checkout-view-card">
+        <div class="checkout-view-card-title">
+            <i class="fas fa-boxes"></i> Daftar Barang Sewa (${totalItems} item)
+        </div>`;
+
+    getAllProducts().forEach(p => {
+        const qty = cart[p.id];
+        if (!qty) return;
+        const subtotal = p.price * qty;
+        html += `
+        <div class="checkout-item-row">
+            <span class="checkout-item-name">${p.name}</span>
+            <span class="checkout-item-qty">${qty}× Rp ${p.price.toLocaleString('id-ID')}</span>
+            <span class="checkout-item-price">Rp ${subtotal.toLocaleString('id-ID')}</span>
+        </div>`;
+    });
+
+    // Harga
+    html += `
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid #f0f0f0;">
+            <div class="checkout-info-row">
+                <span class="checkout-info-label"><i class="fas fa-tag"></i> Harga Dasar</span>
+                <span class="checkout-info-value">Rp ${totalPrice.toLocaleString('id-ID')}</span>
+            </div>`;
+
+    if (discount > 0) {
+        html += `
+            <div class="checkout-discount-row">
+                <span class="checkout-discount-label"><i class="fas fa-percentage"></i> Diskon 25% (> 2 hari)</span>
+                <span class="checkout-discount-value">- Rp ${discount.toLocaleString('id-ID')}</span>
+            </div>`;
+    }
+
+    html += `
+            <div class="checkout-total-row">
+                <span class="checkout-total-label">Total Harga</span>
+                <span class="checkout-total-price">Rp ${finalPrice.toLocaleString('id-ID')}</span>
+            </div>
+        </div>
+    </div>`;
+
+    // Tombol aksi
+    if (formComplete) {
+        html += `
+        <button class="checkout-view-btn" onclick="checkoutWhatsApp()">
+            <i class="fab fa-whatsapp"></i> Kirim Pesanan via WhatsApp
+        </button>`;
+    }
+
+    html += `
+    <button class="checkout-view-edit-btn" onclick="switchView('katalog')">
+        <i class="fas fa-pen"></i> ${formComplete ? 'Edit Pesanan' : 'Lengkapi Data Dulu'}
+    </button>`;
+
+    container.innerHTML = html;
+}
+
+/* ════════════════════════════════════════
+   FORM VALIDATION & CHECKOUT
+════════════════════════════════════════ */
+function validateForm() {
+    const v = id => document.getElementById(id).value.trim();
+    if (!v('pickupDate'))                      { alert('Silakan pilih tanggal pengambilan!'); return false; }
+    if (!v('duration') || +v('duration') < 1) { alert('Silakan masukkan durasi pendakian!'); return false; }
+    if (!guaranteeType)                        { alert('Silakan pilih jenis jaminan!'); return false; }
+    if (!v('fullName'))                        { alert('Silakan masukkan nama lengkap!'); return false; }
+    if (!v('address'))                         { alert('Silakan masukkan alamat!'); return false; }
+    if (!v('whatsapp'))                        { alert('Silakan masukkan nomor WhatsApp!'); return false; }
+    return true;
+}
+
+function generateWhatsAppMessage() {
+    const { totalItems, totalPrice, discount, finalPrice, duration } = calculateTotal();
+    const pickupDate = document.getElementById('pickupDate').value;
+    const fullName   = document.getElementById('fullName').value;
+    const address    = document.getElementById('address').value;
+    const whatsapp   = document.getElementById('whatsapp').value;
+
+    let msg = `*PESANAN SEWA ALAT OUTDOOR - MASTOUR CAMP*\n\n`;
+    msg += `*Cabang:* ${selectedBranch.name}\n*Alamat Cabang:* ${selectedBranch.address}\n\n`;
+    msg += `*DETAIL PEMESAN:*\nNama: ${fullName}\nAlamat: ${address}\nNo. WA: ${whatsapp}\n`;
+    msg += `Tanggal Ambil: ${formatDate(pickupDate)}\nDurasi: ${duration} hari\n\n`;
+    msg += `*DAFTAR BARANG:*\n`;
+
+    getAllProducts().forEach(p => {
+        const qty = cart[p.id];
+        if (qty) msg += `* ${p.name}\n  Qty: ${qty} x Rp ${p.price.toLocaleString('id-ID')} = Rp ${(p.price*qty).toLocaleString('id-ID')}\n`;
+    });
+
+    msg += `\n*RINGKASAN HARGA:*\nTotal Barang: ${totalItems} item\nHarga Dasar: Rp ${totalPrice.toLocaleString('id-ID')}\n`;
+    if (discount > 0) msg += `Diskon (25%): - Rp ${discount.toLocaleString('id-ID')}\n`;
+    msg += `*Total Harga: Rp ${finalPrice.toLocaleString('id-ID')}*\n\n`;
+
+    msg += `*INSTRUKSI JAMINAN:*\n`;
+    if (guaranteeType === 'ktp') {
+        msg += `Wajib membawa KTP Asli saat pengambilan.\n`;
+    } else {
+        msg += `Wajib membawa paket jaminan:\n- KTP Orang Tua\n- Fotocopy KK\n- SIM (jika ada)\n- 2 Kartu Pelajar asli\n`;
+    }
+    msg += `\nTerima kasih telah memesan di Mastour Camp!`;
+    return msg;
+}
+
+function checkoutWhatsApp() {
+    if (!validateForm()) return;
+    if (Object.keys(cart).length === 0) { alert('Silakan pilih barang yang ingin disewa!'); return; }
+
+    const msg   = generateWhatsAppMessage();
+    const phone = branchPhones[selectedBranch.name];
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function formatDate(dateStr) {
+    const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+    return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', opts);
+}
+
+/* ════════════════════════════════════════
+   EVENT LISTENERS
+════════════════════════════════════════ */
+// Update summary & checkout view saat form diubah
+['duration','pickupDate','fullName','address','whatsapp'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+        updateSummary();
+        updateMobileBottomSheet();
+        if (activeView === 'checkout') renderCheckoutView();
+    });
+});
+
+window.addEventListener('scroll', () => {
+    if (activeView !== 'katalog') return;
+    const sheet   = document.getElementById('mobileBottomSheet');
+    const summary = document.getElementById('summarySection');
+    if (window.innerWidth <= 767) {
+        const rect = summary.getBoundingClientRect();
+        sheet.style.display = rect.top < window.innerHeight ? 'none'
+            : (Object.keys(cart).length > 0 ? 'block' : 'none');
+    }
+});
+</script>
+</body>
+</html>
